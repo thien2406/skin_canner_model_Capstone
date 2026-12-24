@@ -2,6 +2,8 @@
 
 Ứng dụng web tiếng Việt bằng FastAPI, HTML/CSS/JavaScript. Dùng model trong `skin_cancer_models.zip` và tiền xử lý từ `Skin_Cancer_Detection_fixed.ipynb` do bạn cung cấp. Giao diện tự điều chỉnh cho điện thoại và máy tính, không cần Node.js hoặc dịch vụ AI bên ngoài.
 
+Link tải Skin_Cancer_Detection_fixed.ipynb :https://colab.research.google.com/drive/1DSBC_GkOGyj1u2cZcr1_1Zx4ECVMw0g_?usp=sharing
+
 ## Chạy trên máy này
 
 Đã cài môi trường Python 3.12 riêng tại `.venv-web` để giữ đúng **scikit-learn 1.6.1** của model. Môi trường `.venv` cũ dùng Python 3.14 và scikit-learn 1.10.0 không tương thích với model đã lưu.
