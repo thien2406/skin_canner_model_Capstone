@@ -1,0 +1,24 @@
+.venv*/
+venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+node_modules/
+artifacts/*.pth
+artifacts/*.joblib
+*.zip
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and test coverage
+*.log
+.coverage
+htmlcov/
+
+# Editor settings
+.idea/
+.vscode/

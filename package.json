@@ -1,0 +1,11 @@
+{
+  "name": "dermalens-ui-tests",
+  "private": true,
+  "description": "Optional DOM tests only; the application does not need Node.js to run.",
+  "scripts": {
+    "test": "node --test tests/frontend.test.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "^27.0.0"
+  }
+}

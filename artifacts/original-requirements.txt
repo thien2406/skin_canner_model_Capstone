@@ -1,0 +1,15 @@
+torch==2.14.1
+torchvision==0.29.1
+scikit-learn==1.6.1
+numpy==2.4.6
+scipy==1.16.3
+pillow==13.0.0
+joblib==1.6.0
+fastapi
+uvicorn
+python-multipart
+streamlit>=1.49,<2
+httpx
+pandas
+matplotlib
+seaborn
