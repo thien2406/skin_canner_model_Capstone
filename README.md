@@ -24,7 +24,7 @@ Trên [Streamlit Community Cloud](https://share.streamlit.io/), kết nối GitH
 - **Main file path:** `streamlit_deploy/streamlit_app.py`.
 - **Python version:** 3.12 trong Advanced settings.
 
-Streamlit sẽ dùng `streamlit_deploy/requirements.txt` để cài dependencies. Giao diện hiện tại chạy trong iframe, nên có thể hiển thị thanh cuộn bên trong. Nếu Cloud báo lỗi model hoặc giới hạn tài nguyên, hãy xem log và kiểm tra `https://<ten-app>.streamlit.app/dermalens/api/health`. Gói miễn phí có giới hạn tài nguyên và có thể ngủ khi không hoạt động; chưa xác minh việc chạy model trên Cloud.
+Streamlit sẽ dùng `streamlit_deploy/requirements.txt` để cài dependencies. Giao diện hiện tại chạy trong iframe, nên có thể hiển thị thanh cuộn bên trong. Nếu Cloud báo lỗi model hoặc giới hạn tài nguyên, hãy xem log và kiểm tra `https://<ten-app>.streamlit.app/~/+/dermalens/api/health`. Gói miễn phí có giới hạn tài nguyên và có thể ngủ khi không hoạt động; chưa xác minh việc chạy model trên Cloud.
 
 ## Cài trên máy khác
 
