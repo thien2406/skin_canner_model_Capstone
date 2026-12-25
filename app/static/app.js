@@ -7,6 +7,7 @@ const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({'&':
 const formatNumber = (value, digits = 2) => Number(value).toLocaleString('vi-VN', {minimumFractionDigits: digits, maximumFractionDigits: digits});
 const state = {file: null, objectURL: null, model: null, connected: false, busy: false, result: null, history: [], page: 'analysis'};
 let toastTimeout;
+let modelRetryTimeout;
 
 function toast(message) {
   $('toast').textContent = message;
@@ -54,11 +55,18 @@ function setConnection(ready) {
 }
 
 async function loadModel() {
+  clearTimeout(modelRetryTimeout);
   try {
     const response = await fetch(appPath('api/model'), {cache: 'no-store', signal: AbortSignal.timeout(15000)});
     if (!response.ok) throw new Error('Không lấy được thông tin model.');
     state.model = await response.json();
     setConnection(Boolean(state.model.ready));
+    if (!state.model.ready && !state.model.error) {
+      $('load-error').textContent = 'Mô hình đang khởi động, vui lòng chờ…';
+      $('load-error').hidden = false;
+      modelRetryTimeout = setTimeout(loadModel, 3000);
+      return;
+    }
     if (!state.model.ready) throw new Error(state.model.error || 'Model chưa được nạp. Hãy kiểm tra thư mục artifacts và môi trường Python.');
     $('load-error').hidden = true;
     $('accuracy-value').innerHTML = `${formatNumber(state.model.metrics.multiclass.accuracy * 100, 1)}%<small> accuracy</small>`;
