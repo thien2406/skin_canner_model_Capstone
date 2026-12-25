@@ -12,6 +12,18 @@ bash run.sh
 
 Mở **http://127.0.0.1:8000**. Tài liệu API ở **http://127.0.0.1:8000/docs**. Dừng bằng `Ctrl+C`. Đổi cổng bằng `PORT=8001 bash run.sh`.
 
+## Deploy trên Streamlit Community Cloud
+
+Đưa code và cả ba file trong `artifacts/` lên GitHub. Hai file `resnet18.pth` và `models.joblib` nằm trong `.gitignore`, vì vậy cần thêm rõ ràng bằng `git add -f artifacts/resnet18.pth artifacts/models.joblib`. Chỉ đưa model lên repository mà bạn có quyền chia sẻ.
+
+Trên [Streamlit Community Cloud](https://share.streamlit.io/), kết nối GitHub, tạo ứng dụng mới và chọn:
+
+- **Repository và branch:** repository chứa dự án và branch đã push.
+- **Main file path:** `streamlit_deploy/streamlit_app.py`.
+- **Python version:** 3.12 trong Advanced settings.
+
+Streamlit sẽ dùng `streamlit_deploy/requirements.txt` để cài dependencies. Giao diện hiện tại chạy trong iframe, nên có thể hiển thị thanh cuộn bên trong. Nếu Cloud báo lỗi model hoặc giới hạn tài nguyên, hãy xem log và kiểm tra `https://<ten-app>.streamlit.app/dermalens/api/health`. Gói miễn phí có giới hạn tài nguyên và có thể ngủ khi không hoạt động; chưa xác minh việc chạy model trên Cloud.
+
 ## Cài trên máy khác
 
 Dùng Python 3.12:

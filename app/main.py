@@ -29,13 +29,19 @@ MultiPartParser.max_file_size = MAX_REQUEST_BYTES  # Older supported Starlette.
 LOGGER = logging.getLogger(__name__)
 
 
+def application_path(scope):
+    root_path = scope.get("root_path", "")
+    path = scope["path"]
+    return path[len(root_path):] if root_path and path.startswith(root_path + "/") else path
+
+
 class BodyLimitMiddleware:
     """Bound multipart bodies even when Content-Length is absent or inaccurate."""
     def __init__(self, app):
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["path"] != "/api/predict":
+        if scope["type"] != "http" or application_path(scope) != "/api/predict":
             return await self.app(scope, receive, send)
         headers = dict(scope.get("headers", []))
         try:
@@ -80,7 +86,7 @@ async def response_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"
-    if request.url.path.startswith("/api/"):
+    if application_path(request.scope).startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
     return response
 

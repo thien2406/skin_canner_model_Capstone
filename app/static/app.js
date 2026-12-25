@@ -1,6 +1,7 @@
 'use strict';
 
 const $ = (id) => document.getElementById(id);
+const appPath = (path) => new URL(path, window.location.href).pathname;
 const icons = (name, cls = '') => `<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
 const formatNumber = (value, digits = 2) => Number(value).toLocaleString('vi-VN', {minimumFractionDigits: digits, maximumFractionDigits: digits});
@@ -54,7 +55,7 @@ function setConnection(ready) {
 
 async function loadModel() {
   try {
-    const response = await fetch('/api/model', {cache: 'no-store', signal: AbortSignal.timeout(15000)});
+    const response = await fetch(appPath('api/model'), {cache: 'no-store', signal: AbortSignal.timeout(15000)});
     if (!response.ok) throw new Error('Không lấy được thông tin model.');
     state.model = await response.json();
     setConnection(Boolean(state.model.ready));
@@ -203,7 +204,7 @@ async function analyze() {
   const data = new FormData();
   data.append('file', file);
   try {
-    const response = await fetch('/api/predict', {method: 'POST', body: data, signal: AbortSignal.timeout(60000)});
+    const response = await fetch(appPath('api/predict'), {method: 'POST', body: data, signal: AbortSignal.timeout(60000)});
     const result = await response.json();
     if (!response.ok) throw new Error(typeof result.detail === 'string' ? result.detail : 'Không thể phân tích ảnh. Hãy kiểm tra kết nối và thử lại.');
     result.filename = file.name;
@@ -257,7 +258,7 @@ function renderModel() {
     <article class="card"><h2>Đánh giá phân loại 7 lớp</h2>${metricCards(metric)}<p class="model-footnote">Số liệu đọc từ artifacts/metrics.json, không được tính lại bởi ứng dụng. Accuracy đánh giá trên cả tập ảnh, không thể dùng làm độ tin cậy của một dự đoán.</p></article>
     <article class="card"><h2>Đánh giá nhị phân trong ZIP</h2>${metricCards(binary)}<p class="model-footnote">Nhãn trong báo cáo gốc: ${escapeHTML(binary.class_names.join(' / '))}. ${model.binary_interpretation_verified ? 'Quy ước B/M được xác nhận từ metadata của gói model.' : 'Chưa diễn giải thành lành/ác tính vì quy ước nhãn khác notebook mới. Không tự đảo nhãn hoặc sửa số liệu đánh giá.'}</p></article></div>
     <article class="card model-classes"><h2>Bảy nhóm trong bộ nhãn</h2><div class="table-scroll"><table class="class-table"><thead><tr><th>MÃ</th><th>NHÓM TỔN THƯƠNG</th><th>F1</th><th>SỐ ẢNH</th></tr></thead><tbody>${model.classes.map((item) => `<tr><td>${escapeHTML(item.code)}</td><td>${escapeHTML(item.name)}<small>${escapeHTML(item.english)}</small></td><td>${formatNumber(metric.report[item.code]['f1-score'], 3)}</td><td>${formatNumber(metric.report[item.code].support, 0)}</td></tr>`).join('')}</tbody></table></div><p class="model-footnote">Mô hình luôn chọn một trong các nhãn này, kể cả với ảnh ngoài phân bố huấn luyện. Ứng dụng chưa có bước phát hiện ảnh ngoài phân bố hoặc đánh giá tính phù hợp lâm sàng.</p></article>
-    <div class="bottom-note">${icons('info')}<p>API cục bộ và tài liệu tương tác dành cho phát triển.</p><a href="/docs" target="_blank" rel="noopener" class="text-button">Mở tài liệu API ↗</a></div>`;
+    <div class="bottom-note">${icons('info')}<p>API cục bộ và tài liệu tương tác dành cho phát triển.</p><a href="${appPath('docs')}" target="_blank" rel="noopener" class="text-button">Mở tài liệu API ↗</a></div>`;
 }
 
 $('file-input').addEventListener('change', (event) => selectFile(event.target.files[0]));

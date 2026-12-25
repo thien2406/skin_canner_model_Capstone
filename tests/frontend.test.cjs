@@ -30,8 +30,8 @@ async function until(condition) {
   assert.fail('Timed out waiting for DOM state');
 }
 
-function setup({model = metadata, predict = result, unavailable = false, pending} = {}) {
-  const dom = new JSDOM(html, {url: 'http://127.0.0.1:8000/', runScripts: 'outside-only', pretendToBeVisual: true});
+function setup({model = metadata, predict = result, unavailable = false, pending, basePath = '/'} = {}) {
+  const dom = new JSDOM(html, {url: `http://127.0.0.1:8000${basePath}`, runScripts: 'outside-only', pretendToBeVisual: true});
   const window = dom.window;
   const document = window.document;
   const requests = [];
@@ -48,7 +48,7 @@ function setup({model = metadata, predict = result, unavailable = false, pending
   window.fetch = async (url, options) => {
     requests.push({url, options});
     if (offline) throw new Error('Máy chủ đang tắt');
-    if (url === '/api/model') return new Response(JSON.stringify(model));
+    if (url === `${basePath}api/model`) return new Response(JSON.stringify(model));
     if (pending) await pending;
     if (predict instanceof Error) return new Response(JSON.stringify({detail: predict.message}), {status: 503});
     return new Response(JSON.stringify(predict));
@@ -64,6 +64,16 @@ function setup({model = metadata, predict = result, unavailable = false, pending
   }
   return {dom, window, document, get, choose, requests, revoked, setOffline: (value) => { offline = value; }};
 }
+
+test('metadata and predictions work when hosted below a path prefix', async (t) => {
+  const ui = setup({basePath: '/dermalens/'}); t.after(() => ui.dom.window.close());
+  await until(() => ui.get('connection-status').classList.contains('online'));
+  await ui.choose();
+  ui.get('analyze-button').click();
+  await until(() => !ui.get('result-content').hidden);
+  assert.ok(ui.requests.some((r) => r.url === '/dermalens/api/model'));
+  assert.ok(ui.requests.some((r) => r.url === '/dermalens/api/predict'));
+});
 
 test('initial interface loads metadata and blocks unverified B/M interpretation', async (t) => {
   const ui = setup(); t.after(() => ui.dom.window.close());
